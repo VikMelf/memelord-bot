@@ -4,9 +4,15 @@ import requests
 import sqlite3
 from datetime import datetime, timedelta
 import random
+import os
 
-# Заміни на свій токен Discord
-TOKEN = 'твій_токен_тут'
+# Токен береться з змінної середовища (Railway / .env)
+TOKEN = os.getenv('TOKEN')
+
+# Перевірка, чи токен є (щоб не крашився тихо)
+if not TOKEN:
+    print("ERROR: TOKEN not set in environment variables!")
+    exit(1)
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -16,7 +22,7 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 
 DB_FILE = "memelord.db"
 
-# Розширений список субреддитів для !randommeme (тепер 11 сабів)
+# Розширений список субреддитів для !randommeme (11 сабів)
 RANDOM_SUBREDDITS = [
     "memes",
     "dankmemes",
@@ -24,11 +30,11 @@ RANDOM_SUBREDDITS = [
     "DogsLoversCommunity",
     "programmingmemes",
     "wholesomememes",
-    "funny",                    # 38+ млн, класичний гумор
-    "pics",                     # 30+ млн, смішні фото
-    "Unexpected",               # 12+ млн, несподіванки
-    "ContagiousLaughter",       # 2+ млн, вірусний сміх
-    "holdup"                    # 1+ млн, абсурдний гумор
+    "funny",                    # 38+ млн
+    "pics",                     # 30+ млн
+    "Unexpected",               # 12+ млн
+    "ContagiousLaughter",       # 2+ млн
+    "holdup"                    # 1+ млн
 ]
 
 def init_db():
@@ -123,14 +129,9 @@ async def meme(ctx, *args):
         coins += 10
         update_user_data(user_id, coins=coins)
 
-# !randommeme — тепер з розширеним списком
+# !randommeme
 @bot.command()
 async def randommeme(ctx, count: int = 1):
-    """
-    !randommeme [count]
-    Sends random memes from a big mix of subreddits
-    Max 5 memes at once
-    """
     count = min(count, 5)
     sent = 0
 
